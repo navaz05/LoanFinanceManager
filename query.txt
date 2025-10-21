@@ -1,0 +1,47 @@
+1.
+CREATE TABLE [dbo].[Clients] (
+    [ClientID]    INT           IDENTITY (1, 1) NOT NULL,
+    [ClientName]  VARCHAR (100) NOT NULL,
+    [Contact]     VARCHAR (15)  NULL,
+    [Address]     VARCHAR (255) NULL,
+    [PhotoPath]   VARCHAR (MAX) NULL,
+    [IDProofPath] VARCHAR (MAX) NULL,
+    [IsActive]    BIT           DEFAULT ((1)) NULL,
+    PRIMARY KEY CLUSTERED ([ClientID] ASC)
+);
+
+2.
+CREATE TABLE [dbo].[LoanTypes] (
+    [LoanTypeID]   INT            IDENTITY (1, 1) NOT NULL,
+    [TypeName]     VARCHAR (100)  NOT NULL,
+    [InterestRate] DECIMAL (5, 2) NOT NULL,
+    [Description]  VARCHAR (255)  NULL,
+    PRIMARY KEY CLUSTERED ([LoanTypeID] ASC),
+    UNIQUE NONCLUSTERED ([TypeName] ASC)
+);
+
+3.
+CREATE TABLE [dbo].[Loans] (
+    [LoanID]             INT             IDENTITY (1, 1) NOT NULL,
+    [ClientID]           INT             NOT NULL,
+    [LoanTypeID]         INT             NOT NULL,
+    [PrincipalAmount]    DECIMAL (18, 2) NOT NULL,
+    [InterestRate]       DECIMAL (5, 2)  NOT NULL,
+    [TermInMonths]       INT             NOT NULL,
+    [MonthlyInstallment] DECIMAL (18, 2) NOT NULL,
+    [DisbursementDate]   DATE            NOT NULL,
+    [Status]             VARCHAR (20)    NOT NULL,
+    PRIMARY KEY CLUSTERED ([LoanID] ASC),
+    FOREIGN KEY ([ClientID]) REFERENCES [dbo].[Clients] ([ClientID]),
+    FOREIGN KEY ([LoanTypeID]) REFERENCES [dbo].[LoanTypes] ([LoanTypeID])
+);
+
+4.
+CREATE TABLE [dbo].[Payments] (
+    [PaymentID]   INT             IDENTITY (1, 1) NOT NULL,
+    [LoanID]      INT             NOT NULL,
+    [PaymentDate] DATE            NOT NULL,
+    [AmountPaid]  DECIMAL (18, 2) NOT NULL,
+    PRIMARY KEY CLUSTERED ([PaymentID] ASC),
+    FOREIGN KEY ([LoanID]) REFERENCES [dbo].[Loans] ([LoanID])
+);
